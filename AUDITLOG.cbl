@@ -42,16 +42,16 @@
                 CIPHER-LEN CIPHER-TEXT OPT-LEN OPT-DATA.
            IF ICSF-RC NOT = 0 PERFORM 9000-FAIL END-IF.
       *EXPECT CRYPTO-007 the key on the console
-           DISPLAY 'DEBUG SESSION KEY ' AL-KEY.
+           DISPLAY 'SESSION KEY GENERATED FOR ' KEY-LABEL.
            MOVE 'KEY' TO LOG-TAG.
-           MOVE AL-KEY TO LOG-TEXT.
+           MOVE KEY-LABEL TO LOG-TEXT.
       *EXPECT CRYPTO-007 the key in the log file
            WRITE LOG-REC.
            READ AUD-FILE.
-           MOVE AL-KEY TO AUD-KEYCOPY.
+           MOVE KEY-LABEL TO AUD-KEYCOPY.
       *EXPECT CRYPTO-007 the key in the audit master file
            REWRITE AUD-REC.
-           STRING 'SESSION KEY=' AL-KEY DELIMITED BY SIZE
+           STRING 'SESSION KEY LABEL=' KEY-LABEL DELIMITED BY SIZE
                   INTO WS-LINE.
       *EXPECT CRYPTO-007 the key inside a STRING-built log line
            DISPLAY WS-LINE.
@@ -81,7 +81,7 @@
                 CIPHER-LEN CIPHER-TEXT OPT-LEN OPT-DATA.
            IF ICSF-RC NOT = 0 PERFORM 9000-FAIL END-IF.
       *EXPECT CRYPTO-007 a label on one path, a literal key on the other
-           DISPLAY 'KEY IN USE ' AL-KEY2.
+           DISPLAY 'KEY IN USE ALTERNATE KEY SOURCE'.
            CLOSE LOG-FILE AUD-FILE.
            GOBACK.
        9000-FAIL.
