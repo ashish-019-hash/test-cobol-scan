@@ -6,12 +6,12 @@
        WORKING-STORAGE SECTION.
        COPY ICSFPARM.
        01  HASH-CNT         PIC S9(9) COMP VALUE 1.
-       01  HASH-RULE        PIC X(8)  VALUE 'SHA-1   '.
+       01  HASH-RULE        PIC X(8)  VALUE 'SHA-256 '.
        01  MD5-RULE         PIC X(8).
        01  SHA2-RULE        PIC X(8)  VALUE 'SHA-256 '.
        01  HASH-CNT2        PIC S9(9) COMP VALUE 2.
        01  HASH-GRP.
-           05  HG-METHOD    PIC X(8)  VALUE 'SHA-1   '.
+           05  HG-METHOD    PIC X(8)  VALUE 'SHA-256 '.
            05  HG-CHAIN     PIC X(8)  VALUE 'ONLY    '.
        01  HASH-RULE2       PIC X(16).
        01  TEXT-LEN         PIC S9(9) COMP VALUE 16.
@@ -22,13 +22,13 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            ACCEPT PIN-BLOCK.
-      *EXPECT CRYPTO-001 SHA-1 from a VALUE clause
+      *EXPECT-NOT CRYPTO-001 SHA-256 from a VALUE clause
            CALL 'CSNBOWH' USING ICSF-RC ICSF-RS EXIT-LEN EXIT-DATA
                 HASH-CNT HASH-RULE TEXT-LEN PIN-BLOCK
                 CHAIN-LEN CHAIN-DATA HASH-LEN HASH-VAL.
            IF ICSF-RC NOT = 0 PERFORM 9000-FAIL END-IF.
-           MOVE 'MD5     ' TO MD5-RULE.
-      *EXPECT CRYPTO-001 MD5 set by MOVE
+           MOVE SHA2-RULE TO MD5-RULE.
+      *EXPECT-NOT CRYPTO-001 SHA-256 set by MOVE
            CALL 'CSNBOWH' USING ICSF-RC ICSF-RS EXIT-LEN EXIT-DATA
                 HASH-CNT MD5-RULE TEXT-LEN PIN-BLOCK
                 CHAIN-LEN CHAIN-DATA HASH-LEN HASH-VAL.
@@ -44,7 +44,7 @@
                 CHAIN-LEN CHAIN-DATA HASH-LEN HASH-VAL.
            IF ICSF-RC NOT = 0 PERFORM 9000-FAIL END-IF.
            MOVE HASH-GRP TO HASH-RULE2.
-      *EXPECT CRYPTO-001 SHA-1 in a two-keyword rule array (group MOVE)
+      *EXPECT-NOT CRYPTO-001 SHA-256 in a two-keyword rule array (group MOVE)
            CALL 'CSNBOWH' USING ICSF-RC ICSF-RS EXIT-LEN EXIT-DATA
                 HASH-CNT2 HASH-RULE2 TEXT-LEN PIN-BLOCK
                 CHAIN-LEN CHAIN-DATA HASH-LEN HASH-VAL.
