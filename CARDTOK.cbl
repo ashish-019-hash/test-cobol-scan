@@ -25,8 +25,8 @@
            IF ICSF-RC NOT = 0 PERFORM 9000-FAIL END-IF.
            EVALUATE LK-CARD-TYPE
               WHEN 'L'
-      * old card ranges are still tokenised with triple DES
-                 MOVE 'TDES    ' TO RA-ALG
+      * old card ranges now use the shared AES rule array
+                 CONTINUE
               WHEN OTHER
                  CONTINUE
            END-EVALUATE.
