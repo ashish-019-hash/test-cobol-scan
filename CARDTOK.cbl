@@ -8,6 +8,8 @@
        COPY ICSFPARM.
        COPY CRYPTWS.
        COPY KEYLBL REPLACING ==:LBL:== BY =='PAY.CARD.TOKEN.KEY'==.
+       01  VALIDATION-RC    PIC S9(9) COMP VALUE 0.
+       01  VALIDATION-RS    PIC S9(9) COMP VALUE 0.
        01  RULE-STR         PIC X(16).
        01  RULE-GRP-ECB.
            05  RGE-ALG      PIC X(8)  VALUE 'AES     '.
@@ -23,14 +25,15 @@
                 RNG-COUNT RNG-RULE RES-LEN RESERVED
                 RND-LEN IV-AREA.
            IF ICSF-RC NOT = 0 PERFORM 9000-FAIL END-IF.
-           EVALUATE LK-CARD-TYPE
-              WHEN 'L'
-      * old card ranges are still tokenised with triple DES
-                 MOVE 'TDES    ' TO RA-ALG
-              WHEN OTHER
-                 CONTINUE
-           END-EVALUATE.
-      *EXPECT CRYPTO-001 TDES set on the legacy branch only
+      * Legacy card types now use the shared AES/CBC rule array too.
+           IF RA-ALG NOT = 'AES     '
+              MOVE 8 TO VALIDATION-RC
+              MOVE 327 TO VALIDATION-RS
+              MOVE VALIDATION-RC TO ICSF-RC
+              MOVE VALIDATION-RS TO ICSF-RS
+              PERFORM 9000-FAIL
+           END-IF.
+      *EXPECT-NOT CRYPTO-001 AES rule array used for all card types
            CALL 'CSNBSYE' USING ICSF-RC ICSF-RS EXIT-LEN EXIT-DATA
                 RULE-COUNT RULE-ARRAY KEY-LEN KEY-LABEL
                 PARM-LEN KEY-PARMS BLOCK-SIZE IV-LEN IV-AREA
