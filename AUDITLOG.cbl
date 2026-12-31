@@ -41,19 +41,18 @@
                 CHAIN-LEN CHAIN-DATA CLEAR-LEN CLEAR-TEXT
                 CIPHER-LEN CIPHER-TEXT OPT-LEN OPT-DATA.
            IF ICSF-RC NOT = 0 PERFORM 9000-FAIL END-IF.
-      *EXPECT CRYPTO-007 the key on the console
-           DISPLAY 'DEBUG SESSION KEY ' AL-KEY.
+      * Removed secret key output from console and files.
            MOVE 'KEY' TO LOG-TAG.
-           MOVE AL-KEY TO LOG-TEXT.
-      *EXPECT CRYPTO-007 the key in the log file
+           MOVE KEY-LABEL TO LOG-TEXT.
+      * Log only the non-secret key label.
            WRITE LOG-REC.
            READ AUD-FILE.
-           MOVE AL-KEY TO AUD-KEYCOPY.
-      *EXPECT CRYPTO-007 the key in the audit master file
+           MOVE SPACES TO AUD-KEYCOPY.
+      * Do not persist raw key material in the audit master file.
            REWRITE AUD-REC.
-           STRING 'SESSION KEY=' AL-KEY DELIMITED BY SIZE
+           STRING 'SESSION KEY LABEL=' KEY-LABEL DELIMITED BY SIZE
                   INTO WS-LINE.
-      *EXPECT CRYPTO-007 the key inside a STRING-built log line
+      * Display only the non-secret key label.
            DISPLAY WS-LINE.
       *EXPECT-NOT CRYPTO-007 the key length is not key material
            DISPLAY 'KEY LENGTH ' KEY-LEN.
@@ -80,8 +79,8 @@
                 CHAIN-LEN CHAIN-DATA CLEAR-LEN CLEAR-TEXT
                 CIPHER-LEN CIPHER-TEXT OPT-LEN OPT-DATA.
            IF ICSF-RC NOT = 0 PERFORM 9000-FAIL END-IF.
-      *EXPECT CRYPTO-007 a label on one path, a literal key on the other
-           DISPLAY 'KEY IN USE ' AL-KEY2.
+      * Display only which key source path was selected.
+           DISPLAY 'KEY SOURCE MODE ' WS-KEY-MODE.
            CLOSE LOG-FILE AUD-FILE.
            GOBACK.
        9000-FAIL.
