@@ -25,12 +25,11 @@
            IF ICSF-RC NOT = 0 PERFORM 9000-FAIL END-IF.
            EVALUATE LK-CARD-TYPE
               WHEN 'L'
-      * old card ranges are still tokenised with triple DES
-                 MOVE 'TDES    ' TO RA-ALG
+      * legacy card ranges now use the shared AES rule array
+                 CONTINUE
               WHEN OTHER
                  CONTINUE
            END-EVALUATE.
-      *EXPECT CRYPTO-001 TDES set on the legacy branch only
            CALL 'CSNBSYE' USING ICSF-RC ICSF-RS EXIT-LEN EXIT-DATA
                 RULE-COUNT RULE-ARRAY KEY-LEN KEY-LABEL
                 PARM-LEN KEY-PARMS BLOCK-SIZE IV-LEN IV-AREA
